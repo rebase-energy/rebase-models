@@ -1,1 +1,11 @@
-{}
+{
+  "validate-values-between": {
+    "1.0.0": {
+      "fingerprint": "af24120829f207324db50f7b9b8c8f2dc7db6dc4",
+      "path": "validators/validate_values_between",
+      "commit": "8b42f2e3aec6fdabb02a881681352c59be3a0427",
+      "date": "2026-12-16",
+      "supported": true
+    }
+  }
+}
