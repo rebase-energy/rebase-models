@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rebase Models</title>
+<style>
+:root { color-scheme: dark; --bg:#050505; --card:#0a0a0a; --line:#262626; --ink:#fafafa; --soft:#a3a3a3; --dim:#737373; --grid:#1c1c1c; --bad:#ff6b6b; --warn:#f5b942; --green:#28d3b2; }
+* { box-sizing: border-box }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif }
+main { max-width:1180px; margin:0 auto; padding:56px 24px 80px }
+h1 { font-size:34px; line-height:1.2; margin:0 0 8px; letter-spacing:-.01em }
+h1 span { color:var(--green) }
+.lead { color:var(--soft); margin:0 0 28px; max-width:640px }
+.bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:24px }
+button { font:inherit; color:inherit; background:none; border:1px solid var(--line); border-radius:8px; padding:6px 12px; cursor:pointer }
+button:hover { border-color:#525252 }
+button:focus-visible, summary:focus-visible { outline:2px solid var(--green); outline-offset:2px }
+.bar button { font-size:14px; color:var(--soft) }
+.bar button[aria-pressed=true] { background:var(--ink); color:var(--bg); border-color:var(--ink) }
+.note { margin-left:auto; color:var(--dim); font-size:14px }
+.cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr)); gap:20px; align-items:start }
+article { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; min-width:0 }
+.top { display:flex; justify-content:space-between; gap:12px; align-items:baseline }
+h2 { font-size:19px; margin:0; overflow-wrap:anywhere }
+.tag { color:var(--soft); font-size:13px; white-space:nowrap }
+article > p { color:var(--soft); margin:4px 0 14px }
+code, pre { font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:13px }
+.call { color:var(--soft); display:block; margin-bottom:4px }
+.plot { position:relative }
+svg { display:block; width:100%; height:auto; overflow:visible }
+svg text { fill:var(--dim); font-size:11px }
+.legend { display:flex; flex-wrap:wrap; gap:16px; color:var(--soft); font-size:13px; margin:6px 0 14px }
+.legend span { display:flex; align-items:center; gap:6px }
+.legend svg { width:16px; height:12px; flex:none }
+.tip { position:absolute; pointer-events:none; background:#171717; border:1px solid #404040; border-radius:8px; padding:6px 10px; font-size:13px; white-space:nowrap; transform:translate(-50%,-100%); display:none; z-index:1 }
+.tip b { font-weight:600 } .tip div { color:var(--soft) }
+.get { display:flex; justify-content:space-between; align-items:center; gap:12px; background:#111; border:1px solid var(--line); border-radius:10px; padding:8px 8px 8px 14px }
+.get code { overflow-x:auto; white-space:nowrap } .get button { font-size:13px; padding:4px 10px; flex:none }
+details { border-top:1px solid var(--line); margin-top:14px; padding-top:12px }
+summary { cursor:pointer; color:var(--soft); font-size:14px }
+pre { background:#111; border:1px solid var(--line); border-radius:10px; padding:14px; overflow:auto; max-height:420px; line-height:1.5 }
+.wide { overflow-x:auto } table { width:100%; border-collapse:collapse; font-size:14px; margin:10px 0 }
+th { text-align:left; color:var(--dim); font-weight:500 } th,td { padding:6px 10px 6px 0; border-bottom:1px solid var(--grid); vertical-align:top }
+</style>
+</head>
+<body>
+<main>
+<h1>Rebase <span>Models</span></h1>
+<p class="lead">{{description}}. You don't install them: you copy the code, and it is yours to read, run and change.</p>
+<div class="bar" id="bar"><span class="note">The charts show made-up wind speeds, run through the real code.</span></div>
+<div class="cards" id="cards"></div>
+</main>
+<script id="data" type="application/json">{{models}}</script>
+<script>
+const models = JSON.parse(document.getElementById('data').textContent);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const NS = 'http://www.w3.org/2000/svg';
+const s = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; };
+const W = 520, H = 190, L = 30, R = 8, T = 10, B = 22;
+const CROSS = (x, y, r = 4.5) => `M${x-r} ${y-r}L${x+r} ${y+r}M${x-r} ${y+r}L${x+r} ${y-r}`;
+
+function chart(m) {
+  const n = m.times.length, all = m.before.filter(v => v != null);
+  const raw = Math.max(...all), step = raw > 50 ? 25 : raw > 20 ? 10 : 5;
+  const lo = Math.min(0, Math.floor(Math.min(...all) / step) * step < 0 ? -step * .2 : 0), hi = Math.ceil(raw / step) * step;
+  const x = i => L + i / (n - 1) * (W - L - R), y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `${m.class}: a day of wind speeds, ${Object.keys(m.flags).length} flagged` });
+  for (let v = 0; v <= hi; v += step) { svg.append(s('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: '#1c1c1c' }), s('text', { x: L - 6, y: y(v) + 4, 'text-anchor': 'end' }, v)); }
+  for (let h = 0; h <= 18; h += 6) svg.append(s('text', { x: x(h * 6), y: H - 4, 'text-anchor': h ? 'middle' : 'start' }, String(h).padStart(2, '0') + ':00'));
+  svg.append(s('text', { x: W - R, y: H - 4, 'text-anchor': 'end' }, 'm/s'));
+  let d = '', pen = false;
+  m.after.forEach((v, i) => { if (v == null) pen = false; else { d += (pen ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); pen = true; } });
+  for (let i = 0; i < n; i++) if (m.before[i] == null && (i === 0 || m.before[i - 1] != null)) {
+    let j = i; while (j + 1 < n && m.before[j + 1] == null) j++;
+    svg.append(s('rect', { x: x(i - .7), width: x(j + .7) - x(i - .7), y: T, height: H - T - B, fill: '#f5b942', opacity: .28, rx: 2 }));
+  }
+  svg.append(s('path', { d, fill: 'none', stroke: '#d4d4d4', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+  m.before.forEach((v, i) => { if (v != null && m.after[i] == null) svg.append(s('path', { d: CROSS(x(i), y(v)), stroke: '#ff6b6b', 'stroke-width': 2, 'stroke-linecap': 'round' })); });
+  const hair = s('line', { y1: T, y2: H - B, stroke: '#525252', visibility: 'hidden' }); svg.append(hair);
+  const tip = el('div', { className: 'tip' }), box = el('div', { className: 'plot' }, svg, tip);
+  box.onpointermove = e => {
+    const r = svg.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.round(((e.clientX - r.left) / r.width * W - L) / (W - L - R) * (n - 1))));
+    const v = m.before[i], k = r.width / W;
+    hair.setAttribute('x1', x(i)); hair.setAttribute('x2', x(i)); hair.setAttribute('visibility', 'visible');
+    tip.replaceChildren(el('b', { textContent: `${m.times[i]}  ${v == null ? 'missing' : v + ' m/s'}` }));
+    if (v != null && m.after[i] == null) tip.append(el('div', { textContent: 'Removed: ' + (m.flags[m.times[i]] || '') }));
+    else if (m.flags[m.times[i]]) tip.append(el('div', { textContent: m.flags[m.times[i]] }));
+    tip.style.display = 'block';
+    const half = tip.offsetWidth / 2; tip.style.left = Math.max(half, Math.min(r.width - half, x(i) * k)) + 'px'; tip.style.top = (v == null ? T + 30 : Math.max(y(v), 48)) * k - 10 + 'px';
+  };
+  box.onpointerleave = () => { tip.style.display = 'none'; hair.setAttribute('visibility', 'hidden'); };
+  return box;
+}
+
+function legend(m) {
+  const key = (shape, text) => { const g = s('svg', { viewBox: '0 0 16 12' }); g.append(shape); return el('span', {}, g, text); };
+  const out = el('div', { className: 'legend' }, key(s('path', { d: 'M1 6H15', stroke: '#d4d4d4', 'stroke-width': 2 }), 'Kept'));
+  const removed = m.before.filter((v, i) => v != null && m.after[i] == null).length, gaps = m.before.some(v => v == null);
+  if (removed) out.append(key(s('path', { d: CROSS(8, 6, 4), stroke: '#ff6b6b', 'stroke-width': 2 }), `Removed (${removed})`));
+  if (gaps) out.append(key(s('rect', { x: 3, y: 1, width: 10, height: 10, fill: '#f5b942', opacity: .5 }), `Gap, flagged (${Object.keys(m.flags).length})`));
+  return out;
+}
+
+function table(head, rows) {
+  const cell = (tag, c) => { const e = el(tag); e.append(c); return e; };
+  return el('div', { className: 'wide' }, el('table', {}, el('thead', {}, el('tr', {}, ...head.map(h => cell('th', h)))), el('tbody', {}, ...rows.map(r => el('tr', {}, ...r.map(c => cell('td', c)))))));
+}
+
+function card(m) {
+  const command = 'rebase add ' + m.name, copy = el('button', { textContent: 'Copy' });
+  copy.onclick = async () => { try { await navigator.clipboard.writeText(command); copy.textContent = 'Copied'; } catch { copy.textContent = 'Press ⌘C'; getSelection().selectAllChildren(copy.previousSibling); } setTimeout(() => copy.textContent = 'Copy', 1500); };
+  const more = (title, ...kids) => el('details', {}, el('summary', { textContent: title }), ...kids);
+  const code = t => el('code', { textContent: t });
+  const a = el('article', {},
+    el('div', { className: 'top' }, el('h2', { textContent: m.class }), el('span', { className: 'tag', textContent: `${m.type} · ${m.version}` })),
+    el('p', { textContent: m.description }), el('code', { className: 'call', textContent: m.call }), chart(m), legend(m),
+    el('div', { className: 'get' }, code(command), copy),
+    more(`What it flagged (${Object.keys(m.flags).length})`, table(['Time', 'Reason'], Object.entries(m.flags))),
+    more('Settings', table(['Setting', 'Default', 'Meaning'], m.settings.map(x => [code(x.name), x.default == null ? 'not set' : String(x.default), x.text]))),
+    more('The code', el('pre', {}, code(m.code))));
+  a.dataset.problem = m.problem; return a;
+}
+
+const cards = document.getElementById('cards'), bar = document.getElementById('bar'); cards.append(...models.map(card));
+const names = ['All', ...new Set(models.map(m => m.problem))];
+bar.prepend(...names.map(name => { const b = el('button', { textContent: name }); b.setAttribute('aria-pressed', name === 'All'); b.onclick = () => {
+  for (const o of bar.querySelectorAll('button')) o.setAttribute('aria-pressed', o === b);
+  for (const c of cards.children) c.hidden = name !== 'All' && c.dataset.problem !== name; }; return b; }));
+</script>
+</body>
+</html>

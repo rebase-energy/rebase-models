@@ -26,5 +26,8 @@ line-length = 120
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
 
+[tool.ty.environment]
+extra-paths = ["gallery", "tools", "validators"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests", "predictors", "validators", "optimizers", "simulators"]

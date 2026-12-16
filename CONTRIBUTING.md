@@ -39,6 +39,7 @@ dependencies = ["polars>=1.30"]      # everything else it imports
 2. Turn the example into a test.
 3. Write the class. Its name starts with `Validate`, as in `ValidateValuesBetween`.
 4. Never drop a value without a flag that says why.
+5. Add an example to `gallery/examples.py`, so that it shows up in the gallery: `uv run python gallery/build.py --open`.
 
 Keep one validator for all kinds of data when the same rule holds for all. Write separate ones when it does not:
 a flat line at zero is normal for solar power at night, and a fault for wind.
