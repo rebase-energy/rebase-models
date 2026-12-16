@@ -1,9 +1,43 @@
 {
+  "validate-no-flat-line": {
+    "1.0.0": {
+      "fingerprint": "d5d0377828b4d23c115300f4b6f4ad6c171969d6",
+      "path": "validators/validate_no_flat_line",
+      "commit": "c4c4684be5404ba5e62deadbfeaaff58bc33120a",
+      "date": "2026-12-16",
+      "supported": true
+    }
+  },
+  "validate-no-gaps": {
+    "1.0.0": {
+      "fingerprint": "b40ccf2aad0442965a14ea16dacb76c9d7845e09",
+      "path": "validators/validate_no_gaps",
+      "commit": "c4c4684be5404ba5e62deadbfeaaff58bc33120a",
+      "date": "2026-12-16",
+      "supported": true
+    }
+  },
+  "validate-no-spikes": {
+    "1.0.0": {
+      "fingerprint": "3c9896824a979f28e51598c3e2e5328d6233e47f",
+      "path": "validators/validate_no_spikes",
+      "commit": "c4c4684be5404ba5e62deadbfeaaff58bc33120a",
+      "date": "2026-12-16",
+      "supported": true
+    }
+  },
   "validate-values-between": {
     "1.0.0": {
       "fingerprint": "af24120829f207324db50f7b9b8c8f2dc7db6dc4",
       "path": "validators/validate_values_between",
       "commit": "8b42f2e3aec6fdabb02a881681352c59be3a0427",
+      "date": "2026-12-16",
+      "supported": true
+    },
+    "1.1.0": {
+      "fingerprint": "8bde1d32dc11b9e394fb39b4c3f0b61ba6ad55f5",
+      "path": "validators/validate_values_between",
+      "commit": "c4c4684be5404ba5e62deadbfeaaff58bc33120a",
       "date": "2026-12-16",
       "supported": true
     }
