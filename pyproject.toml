@@ -1,0 +1,30 @@
+[project]
+name = "rebase-models"
+version = "0"
+description = "Open models for energy time series, to copy into your own repository"
+requires-python = ">=3.12"
+dependencies = ["rebase-toolkit[validation]"]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.8", "ty>=0.0.1a19"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+# The branch that adds rb.Validator. Back to a released version once there is one.
+rebase-toolkit = { git = "https://github.com/rebase-energy/rebase-toolkit.git", rev = "dfc6fb1f487dc4c5337ded47a6106206472509c2" }
+
+[tool.rebase-models]
+# What a model.toml in this repository may say under "access".
+access = ["open"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "predictors", "validators", "optimizers", "simulators"]

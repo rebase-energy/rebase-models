@@ -1,0 +1,9 @@
+name = "validate-values-between"
+type = "validator"
+version = "1.0.0"
+title = "Validate values between"
+description = "Removes values below a minimum or above a maximum, and flags them."
+class = "ValidateValuesBetween"
+access = "open"
+toolkit = ">=0.11"
+dependencies = ["polars>=1.30"]

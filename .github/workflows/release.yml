@@ -1,0 +1,35 @@
+name: Release
+
+# Each model with a new version in its model.toml is recorded in releases.json with its
+# fingerprint, and tagged <name>/v<version> on the commit that holds it.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency: release
+
+jobs:
+  check:
+    uses: ./.github/workflows/check.yml
+
+  release:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v5
+      - run: uv run --no-project --python 3.12 python tools/models.py release
+      - name: Push the record and the tags
+        run: |
+          if git diff --quiet releases.json; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Record the releases" releases.json
+          git push --atomic origin HEAD:main --tags
