@@ -38,8 +38,8 @@ class ValidateValuesBetween(rb.Validator):
         unit = f" {quantity.unit}" if quantity.unit else ""
         reason = (
             pl.when(too_low)
-            .then(pl.format("{} is below the minimum {}", value, pl.lit(f"{low}{unit}")))
-            .otherwise(pl.format("{} is above the maximum {}", value, pl.lit(f"{high}{unit}")))
+            .then(pl.format("{} is below the minimum {}", value.round(2), pl.lit(f"{low}{unit}")))
+            .otherwise(pl.format("{} is above the maximum {}", value.round(2), pl.lit(f"{high}{unit}")))
         )
 
         outside = too_low | too_high

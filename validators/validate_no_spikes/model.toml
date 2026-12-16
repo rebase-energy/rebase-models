@@ -1,0 +1,9 @@
+name = "validate-no-spikes"
+type = "validator"
+version = "1.0.0"
+title = "Validate no spikes"
+description = "Removes single values that jump away from both their neighbours, and flags them."
+class = "ValidateNoSpikes"
+access = "open"
+toolkit = ">=0.11"
+dependencies = ["polars>=1.30"]

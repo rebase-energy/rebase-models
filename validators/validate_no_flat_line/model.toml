@@ -1,0 +1,9 @@
+name = "validate-no-flat-line"
+type = "validator"
+version = "1.0.0"
+title = "Validate no flat line"
+description = "Removes the values of a sensor that is stuck, and flags them."
+class = "ValidateNoFlatLine"
+access = "open"
+toolkit = ">=0.11"
+dependencies = ["polars>=1.30"]

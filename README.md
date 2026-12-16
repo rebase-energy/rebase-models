@@ -14,6 +14,9 @@ change it. What you do install is the framework the models run on,
 | Model | Type | What it does |
 | --- | --- | --- |
 | [`ValidateValuesBetween`](validators/validate_values_between) | Validator | Removes values below a minimum or above a maximum, and flags them |
+| [`ValidateNoFlatLine`](validators/validate_no_flat_line) | Validator | Removes the values of a sensor that is stuck, and flags them |
+| [`ValidateNoSpikes`](validators/validate_no_spikes) | Validator | Removes single values that jump away from both their neighbours, and flags them |
+| [`ValidateNoGaps`](validators/validate_no_gaps) | Validator | Flags where values are missing |
 
 ## Use a model
 

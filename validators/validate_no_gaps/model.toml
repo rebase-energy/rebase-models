@@ -1,0 +1,9 @@
+name = "validate-no-gaps"
+type = "validator"
+version = "1.0.0"
+title = "Validate no gaps"
+description = "Flags where values are missing. Removes nothing."
+class = "ValidateNoGaps"
+access = "open"
+toolkit = ">=0.11"
+dependencies = ["polars>=1.30"]
